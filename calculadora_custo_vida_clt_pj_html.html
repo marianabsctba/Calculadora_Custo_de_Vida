@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Custo de Vida CLT x PJ</title>
+  <style>
+    :root {
+      --bg1: #f5d0fe;
+      --bg2: #bfdbfe;
+      --bg3: #eef2ff;
+      --card: rgba(255,255,255,0.82);
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(255,255,255,0.65);
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      --radius: 28px;
+      --violet: #7c3aed;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --pink: #ec4899;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --slate: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, var(--bg1), transparent 25%),
+        radial-gradient(circle at top right, var(--bg2), transparent 30%),
+        linear-gradient(180deg, #f8fafc, var(--bg3));
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero, .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.8fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 4vw, 54px);
+      line-height: 1.04;
+      font-weight: 900;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.6;
+      margin-top: 18px;
+      max-width: 860px;
+    }
+
+    .hero-badge {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: white;
+      padding: 22px;
+      border-radius: 24px;
+      min-height: 150px;
+      box-shadow: 0 18px 40px rgba(59,130,246,.28);
+    }
+
+    .hero-badge .label {
+      font-size: 12px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      opacity: .82;
+    }
+
+    .hero-badge .value {
+      margin-top: 8px;
+      font-size: clamp(30px, 3vw, 42px);
+      font-weight: 900;
+    }
+
+    .hero-badge .desc {
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: .92;
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .stat {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stat-top {
+      height: 8px;
+    }
+
+    .gradient-violet { background: linear-gradient(90deg, #7c3aed, #ec4899); }
+    .gradient-cyan { background: linear-gradient(90deg, #06b6d4, #3b82f6); }
+    .gradient-green { background: linear-gradient(90deg, #10b981, #14b8a6); }
+    .gradient-amber { background: linear-gradient(90deg, #f59e0b, #f97316); }
+
+    .stat-body { padding: 22px; }
+    .stat-label { font-size: 14px; color: #64748b; }
+    .stat-value { font-size: clamp(28px, 2.5vw, 40px); font-weight: 900; margin-top: 8px; }
+    .stat-note { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    .layout-main {
+      display: grid;
+      grid-template-columns: 1.4fr .9fr;
+      gap: 24px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .card-header {
+      padding: 26px 26px 0;
+    }
+
+    .card-content {
+      padding: 22px 26px 26px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .field input[type="number"] {
+      width: 100%;
+      border: 1px solid #dbeafe;
+      background: rgba(255,255,255,.9);
+      border-radius: 16px;
+      height: 48px;
+      padding: 0 14px;
+      font-size: 16px;
+      outline: none;
+      transition: .2s ease;
+    }
+
+    .field input[type="number"]:focus,
+    .field input[type="range"]:focus {
+      box-shadow: 0 0 0 4px rgba(124,58,237,.12);
+      border-color: #a78bfa;
+    }
+
+    .chart-wrap {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .donut-wrap {
+      display: grid;
+      place-items: center;
+      padding: 12px 0 4px;
+    }
+
+    .donut {
+      width: min(320px, 100%);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.45);
+    }
+
+    .donut::after {
+      content: "";
+      position: absolute;
+      inset: 24%;
+      border-radius: 50%;
+      background: rgba(255,255,255,.9);
+      box-shadow: inset 0 0 0 1px rgba(148,163,184,.18);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-center small {
+      display: block;
+      color: #64748b;
+      font-weight: 700;
+      letter-spacing: .03em;
+      margin-bottom: 6px;
+    }
+
+    .donut-center strong {
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: 900;
+    }
+
+    .legend {
+      display: grid;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: grid;
+      grid-template-columns: 16px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.6);
+      border-radius: 14px;
+      font-size: 14px;
+    }
+
+    .legend-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+    }
+
+    .tabs {
+      display: inline-grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: rgba(255,255,255,.76);
+      padding: 8px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      width: min(420px, 100%);
+    }
+
+    .tab-btn {
+      border: 0;
+      height: 46px;
+      border-radius: 15px;
+      background: transparent;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      color: #475569;
+      transition: .2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: white;
+      box-shadow: 0 14px 28px rgba(99,102,241,.25);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .tab-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .range-group { display: grid; gap: 10px; margin-bottom: 22px; }
+
+    .range-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      font-size: 14px;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--violet);
+      cursor: pointer;
+    }
+
+    .result-card {
+      color: white;
+    }
+
+    .result-clt {
+      background: linear-gradient(135deg, #10b981, #0f766e);
+    }
+
+    .result-pj {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+    }
+
+    .result-box {
+      background: rgba(255,255,255,.12);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .result-box .mini {
+      font-size: 14px;
+      color: rgba(255,255,255,.82);
+    }
+
+    .result-box .big {
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 900;
+      margin-top: 6px;
+      line-height: 1.05;
+    }
+
+    .result-text {
+      color: rgba(255,255,255,.92);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .summary {
+      background: #020617;
+      color: white;
+      overflow: hidden;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.7fr .9fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .summary .eyebrow { color: #c4b5fd; }
+    .summary p { color: #cbd5e1; line-height: 1.7; }
+
+    .summary-side {
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.05);
+      border-radius: 26px;
+      padding: 22px;
+    }
+
+    .summary-side .label { color: #94a3b8; font-size: 14px; }
+    .summary-side .value { font-size: clamp(34px, 3vw, 48px); font-weight: 900; margin-top: 10px; }
+    .summary-side .desc { color: #94a3b8; font-size: 14px; line-height: 1.6; margin-top: 10px; }
+
+    @media (max-width: 1120px) {
+      .stats, .grid-2, .tab-grid, .layout-main, .hero, .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 14px; }
+      .hero, .card-content { padding: 20px; }
+      .card-header { padding: 20px 20px 0; }
+      .section-title { font-size: 24px; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Calculadora automática de custo de vida</div>
+        <h1>Quanto você precisa ganhar para viver sem o salário evaporar no dia 5</h1>
+        <p>
+          Preencha seus custos mensais e veja uma estimativa prática de quanto faria sentido receber em <strong>CLT</strong> e em <strong>PJ</strong> para cobrir despesas, criar reserva, ter folga financeira e reduzir o esporte radical chamado “pagar boleto no susto”.
+        </p>
+      </div>
+      <div class="hero-badge">
+        <div class="label">Meta mensal ideal</div>
+        <div class="value" id="heroIdeal">R$ 0,00</div>
+        <div class="desc">Baseado no seu custo real + reserva + férias + margem de segurança.</div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <article class="card stat">
+        <div class="stat-top gradient-violet"></div>
+        <div class="stat-body">
+          <div class="stat-label">Custo de vida mensal</div>
+          <div class="stat-value" id="statBase">R$ 0,00</div>
+          <div class="stat-note">O básico para a vida não virar modo sobrevivência.</div>
+        </div>
+      </article>
+
+      <article class="card stat">
+        <div class="stat-top gradient-cyan"></div>
+        <div class="stat-body">
+          <div class="stat-label">Meta de vida confortável</div>
+          <div class="stat-value" id="statIdeal">R$ 0,00</div>
+          <div class="stat-note">Inclui reserva, férias e margem de segurança.</div>
+        </div>
+      </article>
+
+      <article class="card stat">
+        <div class="stat-top gradient-green"></div>
+        <div class="stat-body">
+          <div class="stat-label">Salário CLT sugerido</div>
+          <div class="stat-value" id="statClt">R$ 0,00</div>
+          <div class="stat-note">Estimativa de bruto para sobrar o líquido necessário.</div>
+        </div>
+      </article>
+
+      <article class="card stat">
+        <div class="stat-top gradient-amber"></div>
+        <div class="stat-body">
+          <div class="stat-label">Valor PJ sugerido</div>
+          <div class="stat-value" id="statPj">R$ 0,00</div>
+          <div class="stat-note">Já com tributos e custos que o PJ carrega nas costas.</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="layout-main">
+      <article class="card">
+        <div class="card-header">
+          <h2 class="section-title">Seus custos mensais</h2>
+        </div>
+        <div class="card-content grid-2">
+          <div class="field">
+            <label for="moradia">Moradia</label>
+            <input id="moradia" type="number" min="0" step="0.01" value="1800" />
+          </div>
+          <div class="field">
+            <label for="alimentacao">Alimentação</label>
+            <input id="alimentacao" type="number" min="0" step="0.01" value="900" />
+          </div>
+          <div class="field">
+            <label for="transporte">Transporte</label>
+            <input id="transporte" type="number" min="0" step="0.01" value="450" />
+          </div>
+          <div class="field">
+            <label for="saude">Saúde</label>
+            <input id="saude" type="number" min="0" step="0.01" value="350" />
+          </div>
+          <div class="field">
+            <label for="educacao">Educação</label>
+            <input id="educacao" type="number" min="0" step="0.01" value="250" />
+          </div>
+          <div class="field">
+            <label for="internetCelular">Internet + celular</label>
+            <input id="internetCelular" type="number" min="0" step="0.01" value="180" />
+          </div>
+          <div class="field">
+            <label for="lazer">Lazer</label>
+            <input id="lazer" type="number" min="0" step="0.01" value="300" />
+          </div>
+          <div class="field">
+            <label for="outros">Outros</label>
+            <input id="outros" type="number" min="0" step="0.01" value="250" />
+          </div>
+        </div>
+      </article>
+
+      <article class="card chart-wrap">
+        <div class="card-header">
+          <h2 class="section-title">Distribuição</h2>
+        </div>
+        <div class="card-content">
+          <div class="donut-wrap">
+            <div class="donut" id="donutChart">
+              <div class="donut-center">
+                <div>
+                  <small>Total mensal</small>
+                  <strong id="donutTotal">R$ 0,00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </article>
+    </section>
+
+    <section>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="clt">Cálculo CLT</button>
+        <button class="tab-btn" data-tab="pj">Cálculo PJ</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-clt">
+        <div class="tab-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2 class="section-title">Premissas CLT</h2>
+            </div>
+            <div class="card-content">
+              <div class="range-group">
+                <div class="range-row"><span>Reserva mensal</span><strong id="reservaPctValue">15%</strong></div>
+                <input id="reservaPct" type="range" min="0" max="40" step="1" value="15" />
+              </div>
+              <div class="range-group">
+                <div class="range-row"><span>Meta para férias/lazer anual</span><strong id="feriasPctValue">8%</strong></div>
+                <input id="feriasPct" type="range" min="0" max="25" step="1" value="8" />
+              </div>
+              <div class="range-group">
+                <div class="range-row"><span>Margem de segurança</span><strong id="margemPctValue">10%</strong></div>
+                <input id="margemPct" type="range" min="0" max="30" step="1" value="10" />
+              </div>
+              <div class="range-group">
+                <div class="range-row"><span>Benefícios no pacote CLT</span><strong id="beneficiosCltValue">20%</strong></div>
+                <input id="beneficiosClt" type="range" min="0" max="40" step="1" value="20" />
+              </div>
+            </div>
+          </article>
+
+          <article class="card result-card result-clt">
+            <div class="card-header">
+              <h2 class="section-title">Resultado CLT</h2>
+            </div>
+            <div class="card-content">
+              <div class="result-box">
+                <div class="mini">Líquido mensal necessário</div>
+                <div class="big" id="cltLiquido">R$ 0,00</div>
+              </div>
+              <div class="result-box">
+                <div class="mini">Bruto sugerido em CLT</div>
+                <div class="big" id="cltBruto">R$ 0,00</div>
+              </div>
+              <div class="result-box">
+                <div class="mini">Custo total aproximado do pacote CLT</div>
+                <div class="big" id="cltPacote">R$ 0,00</div>
+              </div>
+              <div class="result-text">
+                Nesta visão, o salário bruto CLT foi estimado para que o líquido cubra seu custo de vida ideal. É uma conta prática, não um holerite cirúrgico. Traduzindo: é o valor para viver, não para fingir tranquilidade olhando o app do banco.
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-pj">
+        <div class="tab-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2 class="section-title">Premissas PJ</h2>
+            </div>
+            <div class="card-content">
+              <div class="range-group">
+                <div class="range-row"><span>Carga tributária estimada</span><strong id="cargaTribPjValue">15%</strong></div>
+                <input id="cargaTribPj" type="range" min="0" max="35" step="1" value="15" />
+              </div>
+              <div class="field" style="margin-bottom:16px;">
+                <label for="planoSaudePj">Plano de saúde pago por você</label>
+                <input id="planoSaudePj" type="number" min="0" step="0.01" value="600" />
+              </div>
+              <div class="field" style="margin-bottom:16px;">
+                <label for="contadorPj">Contador / custos administrativos</label>
+                <input id="contadorPj" type="number" min="0" step="0.01" value="250" />
+              </div>
+              <div class="field" style="margin-bottom:16px;">
+                <label for="previdenciaPj">Previdência / proteção</label>
+                <input id="previdenciaPj" type="number" min="0" step="0.01" value="500" />
+              </div>
+              <div class="range-group">
+                <div class="range-row"><span>Dias de férias não pagas no ano</span><strong id="diasFeriasValue">30 dias</strong></div>
+                <input id="diasFerias" type="range" min="0" max="30" step="1" value="30" />
+              </div>
+            </div>
+          </article>
+
+          <article class="card result-card result-pj">
+            <div class="card-header">
+              <h2 class="section-title">Resultado PJ</h2>
+            </div>
+            <div class="card-content">
+              <div class="result-box">
+                <div class="mini">Custos extras mensais do PJ</div>
+                <div class="big" id="pjExtras">R$ 0,00</div>
+              </div>
+              <div class="result-box">
+                <div class="mini">Provisão mensal de férias</div>
+                <div class="big" id="pjFerias">R$ 0,00</div>
+              </div>
+              <div class="result-box">
+                <div class="mini">Valor mensal PJ sugerido</div>
+                <div class="big" id="pjValor">R$ 0,00</div>
+              </div>
+              <div class="result-text">
+                Aqui o cálculo considera que o PJ precisa bancar itens que na CLT costumam aparecer como proteção, benefício ou custo invisível. Em outras palavras: sem romantizar boleto gourmet e sem cair no conto do “mas você emite nota, então compensa”.
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="card summary">
+      <div class="card-content summary-grid">
+        <div>
+          <div class="eyebrow">Leitura rápida</div>
+          <h2 class="section-title">Resumo do que você deveria pedir</h2>
+          <p>
+            Para cobrir seus custos com alguma dignidade financeira, a calculadora sugere <strong id="summaryClt">R$ 0,00</strong> em CLT ou <strong id="summaryPj">R$ 0,00</strong> em PJ. O número de PJ tende a subir porque férias, tributos, saúde e proteção não brotam espontaneamente da boa vontade do contratante.
+          </p>
+        </div>
+        <div class="summary-side">
+          <div class="label">Diferença PJ vs CLT</div>
+          <div class="value" id="summaryDiff">R$ 0,00</div>
+          <div class="desc">Quanto o PJ precisaria ganhar a mais por mês, nesta simulação.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const COLORS = ["#7c3aed", "#06b6d4", "#22c55e", "#f59e0b", "#ef4444", "#ec4899", "#3b82f6", "#8b5cf6"];
+
+    const money = (value) => new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+      maximumFractionDigits: 2
+    }).format(Number.isFinite(value) ? value : 0);
+
+    const byId = (id) => document.getElementById(id);
+    const num = (id) => Number(byId(id).value || 0);
+
+    const costFields = [
+      { id: "moradia", label: "Moradia" },
+      { id: "alimentacao", label: "Alimentação" },
+      { id: "transporte", label: "Transporte" },
+      { id: "saude", label: "Saúde" },
+      { id: "educacao", label: "Educação" },
+      { id: "internetCelular", label: "Internet/Celular" },
+      { id: "lazer", label: "Lazer" },
+      { id: "outros", label: "Outros" }
+    ];
+
+    function updateRangeLabels() {
+      byId("reservaPctValue").textContent = `${num("reservaPct")}%`;
+      byId("feriasPctValue").textContent = `${num("feriasPct")}%`;
+      byId("margemPctValue").textContent = `${num("margemPct")}%`;
+      byId("beneficiosCltValue").textContent = `${num("beneficiosClt")}%`;
+      byId("cargaTribPjValue").textContent = `${num("cargaTribPj")}%`;
+      byId("diasFeriasValue").textContent = `${num("diasFerias")} dias`;
+    }
+
+    function renderDonut(items, total) {
+      const donut = byId("donutChart");
+      const legend = byId("legend");
+
+      if (total <= 0) {
+        donut.style.background = "conic-gradient(#e2e8f0 0deg 360deg)";
+        legend.innerHTML = "<div class='legend-item'><span class='legend-color' style='background:#cbd5e1'></span><span>Sem dados</span><strong>R$ 0,00</strong></div>";
+        byId("donutTotal").textContent = money(0);
+        return;
+      }
+
+      let currentDeg = 0;
+      const segments = items.map((item, index) => {
+        const deg = (item.value / total) * 360;
+        const start = currentDeg;
+        const end = currentDeg + deg;
+        currentDeg = end;
+        return `${COLORS[index % COLORS.length]} ${start}deg ${end}deg`;
+      });
+
+      donut.style.background = `conic-gradient(${segments.join(",")})`;
+      byId("donutTotal").textContent = money(total);
+
+      legend.innerHTML = items.map((item, index) => `
+        <div class="legend-item">
+          <span class="legend-color" style="background:${COLORS[index % COLORS.length]}"></span>
+          <span>${item.label}</span>
+          <strong>${money(item.value)}</strong>
+        </div>
+      `).join("");
+    }
+
+    function calculate() {
+      updateRangeLabels();
+
+      const values = costFields.map(f => ({ ...f, value: num(f.id) }));
+      const baseMensal = values.reduce((sum, item) => sum + item.value, 0);
+
+      const reservaPct = num("reservaPct") / 100;
+      const feriasPct = num("feriasPct") / 100;
+      const margemPct = num("margemPct") / 100;
+      const beneficiosCltPct = num("beneficiosClt") / 100;
+      const cargaTribPjPct = num("cargaTribPj") / 100;
+
+      const reserva = baseMensal * reservaPct;
+      const ferias = baseMensal * feriasPct;
+      const margem = baseMensal * margemPct;
+      const custoVidaIdeal = baseMensal + reserva + ferias + margem;
+
+      const salarioLiquidoCLT = custoVidaIdeal;
+      const salarioBrutoCLT = salarioLiquidoCLT / (1 - 0.22);
+      const pacoteCLT = salarioBrutoCLT * (1 + beneficiosCltPct);
+
+      const custoPlanoSaudePJ = num("planoSaudePj");
+      const custoContadorPJ = num("contadorPj");
+      const custoPrevidenciaPJ = num("previdenciaPj");
+      const diasFerias = num("diasFerias");
+
+      const custoExtraPJ = custoPlanoSaudePJ + custoContadorPJ + custoPrevidenciaPJ;
+      const provisaoFeriasPJ = (custoVidaIdeal / 30) * diasFerias / 12;
+      const basePJComProtecao = custoVidaIdeal + custoExtraPJ + provisaoFeriasPJ;
+      const salarioPJ = basePJComProtecao / (1 - cargaTribPjPct);
+
+      byId("heroIdeal").textContent = money(custoVidaIdeal);
+      byId("statBase").textContent = money(baseMensal);
+      byId("statIdeal").textContent = money(custoVidaIdeal);
+      byId("statClt").textContent = money(salarioBrutoCLT);
+      byId("statPj").textContent = money(salarioPJ);
+
+      byId("cltLiquido").textContent = money(salarioLiquidoCLT);
+      byId("cltBruto").textContent = money(salarioBrutoCLT);
+      byId("cltPacote").textContent = money(pacoteCLT);
+
+      byId("pjExtras").textContent = money(custoExtraPJ);
+      byId("pjFerias").textContent = money(provisaoFeriasPJ);
+      byId("pjValor").textContent = money(salarioPJ);
+
+      byId("summaryClt").textContent = money(salarioBrutoCLT);
+      byId("summaryPj").textContent = money(salarioPJ);
+      byId("summaryDiff").textContent = money(salarioPJ - salarioBrutoCLT);
+
+      renderDonut(values.filter(v => v.value > 0), baseMensal);
+    }
+
+    document.querySelectorAll("input").forEach((input) => {
+      input.addEventListener("input", calculate);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        byId(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
